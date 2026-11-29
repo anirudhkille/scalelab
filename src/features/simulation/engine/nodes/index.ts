@@ -1,5 +1,3 @@
-import { assertNever } from "@/shared/lib/assert-never";
-
 import type { NodeKind } from "@/features/architecture/model";
 
 import type { NodeBehavior } from "../types";
@@ -15,33 +13,26 @@ import { rateLimiterBehavior } from "./rate-limiter";
 import { searchIndexBehavior } from "./search-index";
 import { workerBehavior } from "./worker";
 
+/**
+ * Exhaustive kind-to-behavior table. `satisfies Record<NodeKind, NodeBehavior>`
+ * makes a missing kind a type error, so no runtime fallback is needed.
+ */
+const BEHAVIOR_BY_KIND = {
+  clients: clientsBehavior,
+  cdn: cdnBehavior,
+  loadBalancer: loadBalancerBehavior,
+  appServer: appServerBehavior,
+  cache: cacheBehavior,
+  database: databaseBehavior,
+  searchIndex: searchIndexBehavior,
+  queue: messageQueueBehavior,
+  worker: workerBehavior,
+  rateLimiter: rateLimiterBehavior,
+  dns: passThroughBehavior,
+  apiGateway: passThroughBehavior,
+  objectStorage: passThroughBehavior,
+} as const satisfies Record<NodeKind, NodeBehavior>;
+
 export function nodeBehaviorFor(kind: NodeKind): NodeBehavior {
-  switch (kind) {
-    case "clients":
-      return clientsBehavior;
-    case "cdn":
-      return cdnBehavior;
-    case "loadBalancer":
-      return loadBalancerBehavior;
-    case "appServer":
-      return appServerBehavior;
-    case "cache":
-      return cacheBehavior;
-    case "database":
-      return databaseBehavior;
-    case "searchIndex":
-      return searchIndexBehavior;
-    case "queue":
-      return messageQueueBehavior;
-    case "worker":
-      return workerBehavior;
-    case "rateLimiter":
-      return rateLimiterBehavior;
-    case "dns":
-    case "apiGateway":
-    case "objectStorage":
-      return passThroughBehavior;
-    default:
-      return assertNever(kind);
-  }
+  return BEHAVIOR_BY_KIND[kind];
 }

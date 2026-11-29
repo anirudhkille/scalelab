@@ -1,9 +1,9 @@
-import type { Architecture } from "@/features/architecture";
+import type { ArchNode, Architecture, NodeId } from "@/features/architecture";
 import type { ChallengeRequirements } from "@/features/challenges";
-import type { RunResult } from "@/features/simulation";
+import type { NodeSnapshot, RunResult } from "@/features/simulation";
 
 import { DIAGNOSIS_RULES } from "./rules/catalog";
-import type { DiagnosisContext, FailureDiagnosis, TrafficMix } from "./types";
+import type { DiagnosisContext, DiagnosisEvidence, FailureDiagnosis, TrafficMix } from "./types";
 
 export function trafficMixFor(requirements: ChallengeRequirements): TrafficMix {
   const writeRatio = Math.max(0, 1 - requirements.readRatio - requirements.staticRatio);
@@ -23,6 +23,31 @@ export function trafficMixFor(requirements: ChallengeRequirements): TrafficMix {
   return "balanced";
 }
 
+function findRootSnapshot(result: RunResult, nodeId: NodeId): NodeSnapshot | null {
+  return result.finalStep.nodes.find((snapshot) => snapshot.nodeId === nodeId) ?? null;
+}
+
+function findRootNode(architecture: Architecture, nodeId: NodeId): ArchNode | null {
+  return architecture.nodes.find((node) => node.id === nodeId) ?? null;
+}
+
+function evidenceFor(
+  result: RunResult,
+  requirements: ChallengeRequirements,
+  rootSnapshot: NodeSnapshot | null,
+): DiagnosisEvidence {
+  return {
+    users: result.finalStep.metrics.users,
+    nodeUtilizationRatio: rootSnapshot?.utilizationRatio ?? null,
+    queueDepth: rootSnapshot?.queueDepth ?? null,
+    errorRatio: result.finalStep.metrics.errorRatio,
+    p95LatencyMs: result.finalStep.metrics.p95LatencyMs,
+    latencySloMs: requirements.latencyP95Ms,
+    monthlyCostUsd: result.monthlyCostUsd,
+    monthlyBudgetUsd: requirements.monthlyBudgetUsd,
+  };
+}
+
 /**
  * Build the explanation for a failed run.
  *
@@ -39,9 +64,8 @@ export function diagnoseFailure(
     return null;
   }
 
-  const rootSnapshot =
-    result.finalStep.nodes.find((snapshot) => snapshot.nodeId === outcome.rootCauseNodeId) ?? null;
-  const rootNode = architecture.nodes.find((node) => node.id === outcome.rootCauseNodeId) ?? null;
+  const rootSnapshot = findRootSnapshot(result, outcome.rootCauseNodeId);
+  const rootNode = findRootNode(architecture, outcome.rootCauseNodeId);
 
   const context: DiagnosisContext = {
     architecture,
@@ -70,15 +94,6 @@ export function diagnoseFailure(
     summary: rule.summary(context),
     whyItMatters: rule.whyItMatters,
     nudge: rule.nudge,
-    evidence: {
-      users: result.finalStep.metrics.users,
-      nodeUtilizationRatio: rootSnapshot?.utilizationRatio ?? null,
-      queueDepth: rootSnapshot?.queueDepth ?? null,
-      errorRatio: result.finalStep.metrics.errorRatio,
-      p95LatencyMs: result.finalStep.metrics.p95LatencyMs,
-      latencySloMs: requirements.latencyP95Ms,
-      monthlyCostUsd: result.monthlyCostUsd,
-      monthlyBudgetUsd: requirements.monthlyBudgetUsd,
-    },
+    evidence: evidenceFor(result, requirements, rootSnapshot),
   };
 }

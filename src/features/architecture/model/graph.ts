@@ -1,5 +1,6 @@
 import { assertNever } from "@/shared/lib/assert-never";
 
+import { cyclicNodeIds, reachableFrom, topologicalOrder } from "./graph-topology";
 import type { ArchEdge, ArchNode, Architecture } from "./schema";
 import type { NodeId, NodeKind } from "./types";
 
@@ -34,148 +35,60 @@ export type GraphValidationOptions = {
   readonly requiredKinds?: readonly NodeKind[];
 };
 
+type StructureScan = {
+  readonly clientNodes: readonly ArchNode[];
+  readonly issues: readonly GraphIssue[];
+};
+
+type FlowScan = {
+  readonly order: readonly NodeId[] | null;
+  readonly issues: readonly GraphIssue[];
+};
+
 function nodeKind(node: ArchNode): NodeKind {
   return node.params.kind;
 }
 
-function topologicalOrder(
-  nodes: readonly ArchNode[],
+function pushClientCountIssue(clientNodes: readonly ArchNode[], issues: GraphIssue[]): void {
+  if (clientNodes.length === 0) {
+    issues.push({ code: "no-clients" });
+  } else if (clientNodes.length > 1) {
+    issues.push({
+      code: "multiple-clients",
+      nodeIds: clientNodes.map((node) => node.id),
+    });
+  }
+}
+
+function scanEdges(
   edges: readonly ArchEdge[],
-): readonly NodeId[] | null {
-  const indegree = new Map<NodeId, number>();
-  const outgoing = new Map<NodeId, NodeId[]>();
-
-  for (const node of nodes) {
-    indegree.set(node.id, 0);
-    outgoing.set(node.id, []);
-  }
-
-  for (const edge of edges) {
-    if (!indegree.has(edge.source) || !indegree.has(edge.target)) {
-      continue;
-    }
-
-    outgoing.get(edge.source)?.push(edge.target);
-    indegree.set(edge.target, (indegree.get(edge.target) ?? 0) + 1);
-  }
-
-  const ready: NodeId[] = [];
-  for (const node of nodes) {
-    if ((indegree.get(node.id) ?? 0) === 0) {
-      ready.push(node.id);
-    }
-  }
-
-  const order: NodeId[] = [];
-  while (ready.length > 0) {
-    const nodeId = ready.shift();
-    if (!nodeId) {
-      break;
-    }
-
-    order.push(nodeId);
-    for (const target of outgoing.get(nodeId) ?? []) {
-      const nextIndegree = (indegree.get(target) ?? 0) - 1;
-      indegree.set(target, nextIndegree);
-      if (nextIndegree === 0) {
-        ready.push(target);
-      }
-    }
-  }
-
-  return order.length === nodes.length ? order : null;
-}
-
-function cyclicNodeIds(nodes: readonly ArchNode[], edges: readonly ArchEdge[]): readonly NodeId[] {
-  const indegree = new Map<NodeId, number>();
-  const outgoing = new Map<NodeId, NodeId[]>();
-
-  for (const node of nodes) {
-    indegree.set(node.id, 0);
-    outgoing.set(node.id, []);
-  }
-
-  for (const edge of edges) {
-    if (!indegree.has(edge.source) || !indegree.has(edge.target)) {
-      continue;
-    }
-
-    outgoing.get(edge.source)?.push(edge.target);
-    indegree.set(edge.target, (indegree.get(edge.target) ?? 0) + 1);
-  }
-
-  const ready: NodeId[] = [];
-  for (const node of nodes) {
-    if ((indegree.get(node.id) ?? 0) === 0) {
-      ready.push(node.id);
-    }
-  }
-
-  const removed = new Set<NodeId>();
-  while (ready.length > 0) {
-    const nodeId = ready.shift();
-    if (!nodeId) {
-      break;
-    }
-
-    removed.add(nodeId);
-    for (const target of outgoing.get(nodeId) ?? []) {
-      const nextIndegree = (indegree.get(target) ?? 0) - 1;
-      indegree.set(target, nextIndegree);
-      if (nextIndegree === 0) {
-        ready.push(target);
-      }
-    }
-  }
-
-  return nodes.map((node) => node.id).filter((nodeId) => !removed.has(nodeId));
-}
-
-function reachableFrom(start: NodeId, edges: readonly ArchEdge[]): ReadonlySet<NodeId> {
-  const outgoing = new Map<NodeId, NodeId[]>();
-  for (const edge of edges) {
-    const targets = outgoing.get(edge.source);
-    if (targets) {
-      targets.push(edge.target);
-    } else {
-      outgoing.set(edge.source, [edge.target]);
-    }
-  }
-
-  const visited = new Set<NodeId>();
-  const stack: NodeId[] = [start];
-
-  while (stack.length > 0) {
-    const nodeId = stack.pop();
-    if (!nodeId || visited.has(nodeId)) {
-      continue;
-    }
-
-    visited.add(nodeId);
-    for (const target of outgoing.get(nodeId) ?? []) {
-      if (!visited.has(target)) {
-        stack.push(target);
-      }
-    }
-  }
-
-  return visited;
-}
-
-/**
- * Validate the design and compile the adjacency maps used by the engine.
- *
- * The graph must have exactly one source (`clients`), be acyclic, and every
- * other node must be reachable from that source.
- */
-export function compileArchitectureGraph(
-  architecture: Architecture,
-  options: GraphValidationOptions = {},
-): ArchitectureValidation {
-  const issues: GraphIssue[] = [];
-  const nodeIds = new Set<NodeId>();
+  nodeIds: ReadonlySet<NodeId>,
+  issues: GraphIssue[],
+): void {
   const edgeIds = new Set<ArchEdge["id"]>();
+
+  for (const edge of edges) {
+    if (edgeIds.has(edge.id)) {
+      issues.push({ code: "duplicate-edge-id", edgeId: edge.id });
+    } else {
+      edgeIds.add(edge.id);
+    }
+
+    const dangling = !nodeIds.has(edge.source) || !nodeIds.has(edge.target);
+    if (dangling) {
+      issues.push({ code: "dangling-edge", edgeId: edge.id });
+    }
+
+    if (edge.source === edge.target) {
+      issues.push({ code: "self-edge", edgeId: edge.id });
+    }
+  }
+}
+
+function scanStructure(architecture: Architecture): StructureScan {
+  const nodeIds = new Set<NodeId>();
   const clientNodes: ArchNode[] = [];
+  const issues: GraphIssue[] = [];
 
   for (const node of architecture.nodes) {
     if (nodeIds.has(node.id)) {
@@ -189,43 +102,41 @@ export function compileArchitectureGraph(
     }
   }
 
-  for (const edge of architecture.edges) {
-    if (edgeIds.has(edge.id)) {
-      issues.push({ code: "duplicate-edge-id", edgeId: edge.id });
-    } else {
-      edgeIds.add(edge.id);
-    }
+  scanEdges(architecture.edges, nodeIds, issues);
+  pushClientCountIssue(clientNodes, issues);
 
-    if (!nodeIds.has(edge.source) || !nodeIds.has(edge.target)) {
-      issues.push({ code: "dangling-edge", edgeId: edge.id });
-    }
+  return { clientNodes, issues };
+}
 
-    if (edge.source === edge.target) {
-      issues.push({ code: "self-edge", edgeId: edge.id });
-    }
-  }
+function unreachableIssues(architecture: Architecture, clientId: NodeId): readonly GraphIssue[] {
+  const reachable = reachableFrom(clientId, architecture.edges);
 
-  if (clientNodes.length === 0) {
-    issues.push({ code: "no-clients" });
-  } else if (clientNodes.length > 1) {
-    issues.push({
-      code: "multiple-clients",
-      nodeIds: clientNodes.map((node) => node.id),
-    });
-  }
+  return architecture.nodes
+    .filter((node) => !reachable.has(node.id))
+    .map((node): GraphIssue => ({ code: "unreachable-node", nodeId: node.id }));
+}
 
-  if (issues.length > 0) {
-    return { ok: false, issues };
-  }
+function missingKindIssues(
+  nodes: readonly ArchNode[],
+  requiredKinds: readonly NodeKind[],
+): readonly GraphIssue[] {
+  const presentKinds = new Set(nodes.map(nodeKind));
 
-  const clientNode = clientNodes[0];
-  if (!clientNode) {
-    return { ok: false, issues: [{ code: "no-clients" }] };
-  }
+  return requiredKinds
+    .filter((kind) => !presentKinds.has(kind))
+    .map((kind): GraphIssue => ({ code: "missing-required-kind", kind }));
+}
+
+function scanFlow(
+  architecture: Architecture,
+  clientId: NodeId,
+  requiredKinds: readonly NodeKind[],
+): FlowScan {
+  const issues: GraphIssue[] = [];
 
   for (const edge of architecture.edges) {
-    if (edge.target === clientNode.id) {
-      issues.push({ code: "clients-has-incoming", nodeId: clientNode.id });
+    if (edge.target === clientId) {
+      issues.push({ code: "clients-has-incoming", nodeId: clientId });
     }
   }
 
@@ -237,24 +148,17 @@ export function compileArchitectureGraph(
     });
   }
 
-  const reachable = reachableFrom(clientNode.id, architecture.edges);
-  for (const node of architecture.nodes) {
-    if (!reachable.has(node.id)) {
-      issues.push({ code: "unreachable-node", nodeId: node.id });
-    }
-  }
+  issues.push(...unreachableIssues(architecture, clientId));
+  issues.push(...missingKindIssues(architecture.nodes, requiredKinds));
 
-  const presentKinds = new Set(architecture.nodes.map(nodeKind));
-  for (const kind of options.requiredKinds ?? []) {
-    if (!presentKinds.has(kind)) {
-      issues.push({ code: "missing-required-kind", kind });
-    }
-  }
+  return { order, issues };
+}
 
-  if (issues.length > 0) {
-    return { ok: false, issues };
-  }
-
+function buildGraph(
+  architecture: Architecture,
+  clientId: NodeId,
+  order: readonly NodeId[],
+): ArchitectureGraph {
   const nodeById = new Map<NodeId, ArchNode>();
   const outgoingById = new Map<NodeId, ArchEdge[]>();
   const incomingById = new Map<NodeId, ArchEdge[]>();
@@ -271,18 +175,45 @@ export function compileArchitectureGraph(
   }
 
   return {
-    ok: true,
-    graph: {
-      architecture,
-      nodes: architecture.nodes,
-      edges: architecture.edges,
-      nodeById,
-      outgoingById,
-      incomingById,
-      order: order ?? [],
-      clientId: clientNode.id,
-    },
+    architecture,
+    nodes: architecture.nodes,
+    edges: architecture.edges,
+    nodeById,
+    outgoingById,
+    incomingById,
+    order,
+    clientId,
   };
+}
+
+/**
+ * Validate the design and compile the adjacency maps used by the engine.
+ *
+ * The graph must have exactly one source (`clients`), be acyclic, and every
+ * other node must be reachable from that source.
+ */
+export function compileArchitectureGraph(
+  architecture: Architecture,
+  options: GraphValidationOptions = {},
+): ArchitectureValidation {
+  const { clientNodes, issues: structureIssues } = scanStructure(architecture);
+  const clientNode = clientNodes[0];
+
+  if (!clientNode || structureIssues.length > 0) {
+    return { ok: false, issues: structureIssues };
+  }
+
+  const { order, issues: flowIssues } = scanFlow(
+    architecture,
+    clientNode.id,
+    options.requiredKinds ?? [],
+  );
+
+  if (flowIssues.length > 0) {
+    return { ok: false, issues: flowIssues };
+  }
+
+  return { ok: true, graph: buildGraph(architecture, clientNode.id, order ?? []) };
 }
 
 export function validateArchitecture(

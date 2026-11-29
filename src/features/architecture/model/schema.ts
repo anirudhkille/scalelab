@@ -5,11 +5,11 @@ import {
   DATABASE_INSTANCE_SIZES,
   EVICTION_POLICIES,
   LOAD_BALANCER_ALGORITHMS,
-  NODE_KINDS,
   REGION_IDS,
   REPLICATION_MODES,
   ZONE_IDS,
   type EdgeId,
+  type NODE_KINDS,
   type NodeId,
 } from "./types";
 

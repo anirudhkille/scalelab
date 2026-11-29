@@ -1,4 +1,4 @@
-import type { ArchNode, ComponentParams } from "./schema";
+import type { ArchNode, ComponentParams, ComponentParamsByKind } from "./schema";
 import type { DatabaseInstanceSize, NodeKind, ReplicationMode, TrafficClass } from "./types";
 
 export type ComponentCatalogEntry = {
@@ -121,6 +121,48 @@ const COST_PER_GATEWAY_USD = 20;
 const COST_PER_OBJECT_STORAGE_USD = 10;
 const COST_PER_SEARCH_SHARD_USD = 45;
 
+/** Kinds whose price does not depend on their parameters. */
+const FIXED_MONTHLY_COST_USD = {
+  clients: 0,
+  dns: 0,
+  cdn: COST_PER_CDN_USD,
+  loadBalancer: COST_PER_LOAD_BALANCER_USD,
+  apiGateway: COST_PER_GATEWAY_USD,
+  rateLimiter: COST_PER_GATEWAY_USD,
+  objectStorage: COST_PER_OBJECT_STORAGE_USD,
+} as const satisfies Partial<Record<NodeKind, number>>;
+
+type FixedCostParams = Extract<ComponentParams, { kind: keyof typeof FIXED_MONTHLY_COST_USD }>;
+type VariableCostParams = Exclude<ComponentParams, FixedCostParams>;
+
+function hasFixedCost(params: ComponentParams): params is FixedCostParams {
+  return params.kind in FIXED_MONTHLY_COST_USD;
+}
+
+function databaseMonthlyCostUsd(params: ComponentParamsByKind["database"]): number {
+  const tierCost = DATABASE_TIER_COST_USD[params.instanceSize];
+  const replicaFactor = 1 + params.readReplicas;
+  const replicationFactor = REPLICATION_COST_FACTOR[params.replication];
+  return tierCost * replicaFactor * params.shards * replicationFactor;
+}
+
+function variableMonthlyCostUsd(params: VariableCostParams): number {
+  switch (params.kind) {
+    case "appServer":
+      return params.instances * COST_PER_APP_SERVER_INSTANCE_USD;
+    case "cache":
+      return params.memoryGb * COST_PER_CACHE_GB_USD;
+    case "database":
+      return databaseMonthlyCostUsd(params);
+    case "searchIndex":
+      return params.shards * COST_PER_SEARCH_SHARD_USD;
+    case "queue":
+      return queueMonthlyCostUsd(params.throughputRps);
+    case "worker":
+      return params.instances * COST_PER_WORKER_INSTANCE_USD;
+  }
+}
+
 function queueMonthlyCostUsd(throughputRps: number): number {
   if (throughputRps <= 1_000) {
     return 30;
@@ -145,36 +187,11 @@ export function architectureMonthlyCostUsd(architecture: {
 
 /** Illustrative monthly cost. Tunable, not a cloud pricing quote. */
 export function monthlyCostUsd(params: ComponentParams): number {
-  switch (params.kind) {
-    case "clients":
-    case "dns":
-      return 0;
-    case "cdn":
-      return COST_PER_CDN_USD;
-    case "loadBalancer":
-      return COST_PER_LOAD_BALANCER_USD;
-    case "apiGateway":
-    case "rateLimiter":
-      return COST_PER_GATEWAY_USD;
-    case "appServer":
-      return params.instances * COST_PER_APP_SERVER_INSTANCE_USD;
-    case "cache":
-      return params.memoryGb * COST_PER_CACHE_GB_USD;
-    case "database": {
-      const tierCost = DATABASE_TIER_COST_USD[params.instanceSize];
-      const replicaFactor = 1 + params.readReplicas;
-      const replicationFactor = REPLICATION_COST_FACTOR[params.replication];
-      return tierCost * replicaFactor * params.shards * replicationFactor;
-    }
-    case "searchIndex":
-      return params.shards * COST_PER_SEARCH_SHARD_USD;
-    case "queue":
-      return queueMonthlyCostUsd(params.throughputRps);
-    case "worker":
-      return params.instances * COST_PER_WORKER_INSTANCE_USD;
-    case "objectStorage":
-      return COST_PER_OBJECT_STORAGE_USD;
+  if (hasFixedCost(params)) {
+    return FIXED_MONTHLY_COST_USD[params.kind];
   }
+
+  return variableMonthlyCostUsd(params);
 }
 
 export function trafficMixLabel(rate: Readonly<Record<TrafficClass, number>>): string {

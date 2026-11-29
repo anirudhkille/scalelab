@@ -1,3 +1,4 @@
+import { useCallback, type ChangeEvent } from "react";
 import { Eye, NotebookPen } from "lucide-react";
 
 import { Badge } from "@/shared/ui/badge";
@@ -24,6 +25,13 @@ export function TradeoffCard({
   onChange,
   onReveal,
 }: TradeoffCardProps) {
+  const handleChange = useCallback(
+    (event: ChangeEvent<HTMLTextAreaElement>) => {
+      onChange(event.target.value);
+    },
+    [onChange],
+  );
+
   return (
     <article className="rounded-xl border bg-card/60 p-4">
       <div className="flex items-start gap-3">
@@ -56,7 +64,7 @@ export function TradeoffCard({
         disabled={locked}
         rows={4}
         placeholder="Type the answer you would give in the interview..."
-        onChange={(event) => onChange(event.target.value)}
+        onChange={handleChange}
         className="mt-3 w-full resize-y rounded-lg border border-input bg-transparent px-3 py-2 text-sm leading-relaxed transition-colors outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-70"
       />
 

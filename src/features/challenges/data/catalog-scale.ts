@@ -1,0 +1,213 @@
+import { asNodeId } from "@/features/architecture";
+
+import type { RawChallenge } from "./catalog-raw";
+
+export const PHOTO_FEED_CHALLENGE = {
+  id: "photo-feed",
+  pack: "scale",
+  title: "Photo Sharing Feed",
+  difficulty: 3,
+  concepts: ["static media", "CDN", "object storage", "feed cache"],
+  briefMd:
+    "A feed mixes large media objects with small metadata reads. Media should not pass through the application tier, and popular feeds should not hit the database every time.",
+  requirements: {
+    targetUsers: 500,
+    requestsPerUserPerSec: 2,
+    readRatio: 0.55,
+    staticRatio: 0.55,
+    workingSetGb: 4,
+    dataSizeGb: 300,
+    latencyP95Ms: 300,
+    maxErrorRatio: 0.01,
+    availabilityRatio: 0.995,
+    monthlyBudgetUsd: 1_000,
+  },
+  loadProfile: [
+    { durationSec: 75, fromUsers: 0, toUsers: 1_000 },
+    { durationSec: 30, fromUsers: 1_000, toUsers: 1_000 },
+  ],
+  failureScenarios: [
+    {
+      atSec: 70,
+      kind: "slowNode",
+      nodeId: asNodeId("photo-app"),
+      durationSec: 8,
+      severityRatio: 0.75,
+    },
+  ],
+  allowedComponents: [
+    "clients",
+    "dns",
+    "cdn",
+    "loadBalancer",
+    "apiGateway",
+    "rateLimiter",
+    "appServer",
+    "cache",
+    "database",
+    "queue",
+    "worker",
+    "objectStorage",
+  ],
+  hints: [
+    "Which bytes should never be served by your feed service?",
+    "Is your database holding media or only pointers to it?",
+    "Use a CDN and object storage for media, then cache hot feed metadata.",
+  ],
+  learningGoals: [
+    "Separate media delivery from metadata.",
+    "Size object storage and database independently.",
+    "Protect a hot read path with a cache.",
+  ],
+} as const satisfies RawChallenge;
+
+export const VIDEO_STREAMING_CHALLENGE = {
+  id: "video-streaming",
+  pack: "scale",
+  title: "Video Streaming",
+  difficulty: 3,
+  concepts: ["static media", "CDN hit ratio", "object storage", "bandwidth"],
+  briefMd:
+    "Most video bytes are static and should leave the system at the edge. The application tier only handles catalog reads and playback session writes, so a low CDN hit ratio can still overwhelm it.",
+  requirements: {
+    targetUsers: 800,
+    requestsPerUserPerSec: 3,
+    readRatio: 0.1,
+    staticRatio: 0.85,
+    workingSetGb: 10,
+    dataSizeGb: 2_000,
+    latencyP95Ms: 400,
+    maxErrorRatio: 0.01,
+    availabilityRatio: 0.995,
+    monthlyBudgetUsd: 1_500,
+  },
+  loadProfile: [
+    { durationSec: 60, fromUsers: 0, toUsers: 1_600 },
+    { durationSec: 30, fromUsers: 1_600, toUsers: 1_600 },
+  ],
+  allowedComponents: [
+    "clients",
+    "dns",
+    "cdn",
+    "loadBalancer",
+    "apiGateway",
+    "rateLimiter",
+    "appServer",
+    "cache",
+    "database",
+    "queue",
+    "worker",
+    "objectStorage",
+  ],
+  hints: [
+    "Which bytes should never enter your application tier?",
+    "What happens to the origin when the cache hit ratio is too low?",
+    "Keep video in object storage, raise CDN hits, and size the app tier for missed static traffic.",
+  ],
+  learningGoals: [
+    "Model static media as edge traffic.",
+    "See how CDN hit ratio changes origin load.",
+    "Size object storage separately from metadata.",
+  ],
+} as const satisfies RawChallenge;
+
+export const TIMELINE_FANOUT_CHALLENGE = {
+  id: "timeline-fanout",
+  pack: "scale",
+  title: "Twitter-like Timeline",
+  difficulty: 4,
+  concepts: ["fan-out", "write amplification", "queues", "timeline cache"],
+  briefMd:
+    "A timeline read is small, but one post can fan out to thousands of followers. Keep the read path fast with cached timelines while fan-out work runs asynchronously through a queue.",
+  requirements: {
+    targetUsers: 500,
+    requestsPerUserPerSec: 2,
+    readRatio: 0.7,
+    staticRatio: 0.05,
+    workingSetGb: 4,
+    dataSizeGb: 100,
+    latencyP95Ms: 300,
+    maxErrorRatio: 0.01,
+    availabilityRatio: 0.995,
+    monthlyBudgetUsd: 1_600,
+  },
+  loadProfile: [
+    { durationSec: 60, fromUsers: 0, toUsers: 1_000 },
+    { durationSec: 30, fromUsers: 1_000, toUsers: 1_000 },
+  ],
+  allowedComponents: [
+    "clients",
+    "dns",
+    "cdn",
+    "loadBalancer",
+    "apiGateway",
+    "rateLimiter",
+    "appServer",
+    "cache",
+    "database",
+    "queue",
+    "worker",
+    "objectStorage",
+  ],
+  hints: [
+    "Does every follower need a write in the same request as the post?",
+    "Where can a hot timeline be stored after it is assembled?",
+    "Cache timeline reads and push fan-out work onto a queue and workers.",
+  ],
+  learningGoals: [
+    "Reason about fan-out on write versus read.",
+    "Use queues to absorb write amplification.",
+    "Keep the read path independent from fan-out workers.",
+  ],
+} as const satisfies RawChallenge;
+
+export const NOTIFICATIONS_CHALLENGE = {
+  id: "notifications",
+  pack: "scale",
+  title: "Notifications Fan-out",
+  difficulty: 3,
+  concepts: ["fan-out", "queues", "worker scaling", "retry safety"],
+  briefMd:
+    "One event can fan out into millions of pushes, emails, and in-app messages. The ingest path must stay fast while delivery happens asynchronously, with workers that can drain a backlog without sending the same message twice.",
+  requirements: {
+    targetUsers: 700,
+    requestsPerUserPerSec: 2,
+    readRatio: 0.4,
+    staticRatio: 0.05,
+    workingSetGb: 2,
+    dataSizeGb: 100,
+    latencyP95Ms: 300,
+    maxErrorRatio: 0.01,
+    availabilityRatio: 0.995,
+    monthlyBudgetUsd: 1_700,
+  },
+  loadProfile: [
+    { durationSec: 60, fromUsers: 0, toUsers: 1_400 },
+    { durationSec: 30, fromUsers: 1_400, toUsers: 1_400 },
+  ],
+  allowedComponents: [
+    "clients",
+    "dns",
+    "cdn",
+    "loadBalancer",
+    "apiGateway",
+    "rateLimiter",
+    "appServer",
+    "cache",
+    "database",
+    "queue",
+    "worker",
+    "objectStorage",
+    "searchIndex",
+  ],
+  hints: [
+    "Does the sender need to wait for every channel to deliver?",
+    "What absorbs a burst when channel providers are slower than ingest?",
+    "Queue the fan-out, scale workers for delivery, and keep the subscription store off the hot path.",
+  ],
+  learningGoals: [
+    "Decouple ingest latency from delivery latency.",
+    "Size a queue and workers for burst absorption.",
+    "Reason about duplicate delivery and dead-letter handling.",
+  ],
+} as const satisfies RawChallenge;

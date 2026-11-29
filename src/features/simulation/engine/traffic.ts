@@ -2,6 +2,7 @@ import {
   TRAFFIC_CLASSES,
   ZERO_TRAFFIC,
   addTraffic,
+  trafficTotal,
   type ArchEdge,
   type LoadBalancerAlgorithm,
   type TrafficClass,
@@ -9,13 +10,28 @@ import {
 } from "@/features/architecture/model";
 
 import { IP_HASH_SKEW_RATIO } from "./constants";
-import type { EdgeFlow } from "./types";
+import type { EdgeFlow, MutableTrafficRate } from "./types";
 
 export type TrafficDistribution = {
   readonly flows: readonly EdgeFlow[];
   readonly routed: TrafficRate;
   readonly unrouted: TrafficRate;
 };
+
+type FlowByEdge = Map<ArchEdge["id"], MutableTrafficRate>;
+
+type ClassRouting = {
+  readonly trafficClass: TrafficClass;
+  readonly classRate: number;
+  readonly eligible: readonly ArchEdge[];
+  readonly algorithm: LoadBalancerAlgorithm;
+};
+
+const RATE_FOR_CLASS = {
+  read: (amount: number): TrafficRate => ({ read: amount, write: 0, static: 0 }),
+  write: (amount: number): TrafficRate => ({ read: 0, write: amount, static: 0 }),
+  static: (amount: number): TrafficRate => ({ read: 0, write: 0, static: amount }),
+} as const satisfies Record<TrafficClass, (amount: number) => TrafficRate>;
 
 function edgeCarries(edge: ArchEdge, trafficClass: TrafficClass): boolean {
   return !edge.carries || edge.carries.includes(trafficClass);
@@ -59,6 +75,50 @@ function edgeShares(
   return weights.map((weight) => weight / totalWeight);
 }
 
+/** Route one traffic class across its eligible edges; returns the class total routed. */
+function routeTrafficClass(flowByEdge: FlowByEdge, routing: ClassRouting): number {
+  const shares = edgeShares(routing.eligible, routing.algorithm);
+  let routed = 0;
+
+  routing.eligible.forEach((edge, index) => {
+    const share = shares[index] ?? 0;
+    const flow = flowByEdge.get(edge.id);
+    if (!flow) {
+      return;
+    }
+
+    const amount = routing.classRate * share;
+    flow[routing.trafficClass] += amount;
+    routed += amount;
+  });
+
+  return routed;
+}
+
+/** Keep only edges that actually received traffic, in edge order. */
+function collectFlows(edges: readonly ArchEdge[], flowByEdge: FlowByEdge): readonly EdgeFlow[] {
+  const flows: EdgeFlow[] = [];
+
+  for (const edge of edges) {
+    const flow = flowByEdge.get(edge.id);
+    if (!flow) {
+      continue;
+    }
+
+    const edgeRate: TrafficRate = {
+      read: flow.read,
+      write: flow.write,
+      static: flow.static,
+    };
+
+    if (trafficTotal(edgeRate) > 0) {
+      flows.push({ edgeId: edge.id, rate: edgeRate });
+    }
+  }
+
+  return flows;
+}
+
 /**
  * Split traffic across outgoing edges, honoring per-edge traffic classes.
  *
@@ -74,7 +134,7 @@ export function distributeTraffic(
     return { flows: [], routed: ZERO_TRAFFIC, unrouted: rate };
   }
 
-  const flowByEdge = new Map<ArchEdge["id"], { read: number; write: number; static: number }>();
+  const flowByEdge: FlowByEdge = new Map();
   for (const edge of edges) {
     flowByEdge.set(edge.id, { read: 0, write: 0, static: 0 });
   }
@@ -92,23 +152,13 @@ export function distributeTraffic(
       continue;
     }
 
-    const shares = edgeShares(eligible, algorithm);
-    const routedToEligible = eligible.reduce((total, edge, index) => {
-      const share = shares[index] ?? 0;
-      const flow = flowByEdge.get(edge.id);
-      if (!flow) {
-        return total;
-      }
-
-      flow[trafficClass] += classRate * share;
-      return total + classRate * share;
-    }, 0);
-
-    routed = addTraffic(routed, {
-      read: trafficClass === "read" ? routedToEligible : 0,
-      write: trafficClass === "write" ? routedToEligible : 0,
-      static: trafficClass === "static" ? routedToEligible : 0,
+    const routedToEligible = routeTrafficClass(flowByEdge, {
+      trafficClass,
+      classRate,
+      eligible,
+      algorithm,
     });
+    routed = addTraffic(routed, RATE_FOR_CLASS[trafficClass](routedToEligible));
   }
 
   const unrouted: TrafficRate = {
@@ -117,23 +167,5 @@ export function distributeTraffic(
     static: Math.max(0, rate.static - routed.static),
   };
 
-  const flows: EdgeFlow[] = [];
-  for (const edge of edges) {
-    const flow = flowByEdge.get(edge.id);
-    if (!flow) {
-      continue;
-    }
-
-    const edgeRate: TrafficRate = {
-      read: flow.read,
-      write: flow.write,
-      static: flow.static,
-    };
-
-    if (edgeRate.read + edgeRate.write + edgeRate.static > 0) {
-      flows.push({ edgeId: edge.id, rate: edgeRate });
-    }
-  }
-
-  return { flows, routed, unrouted };
+  return { flows: collectFlows(edges, flowByEdge), routed, unrouted };
 }

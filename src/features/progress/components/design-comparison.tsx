@@ -1,4 +1,5 @@
 import { CircleDollarSign, GitCompareArrows } from "lucide-react";
+import type { CSSProperties } from "react";
 
 import type { Architecture } from "@/features/architecture";
 import { Badge } from "@/shared/ui/badge";
@@ -15,6 +16,11 @@ const PERCENT_FORMAT = new Intl.NumberFormat("en-US", {
   style: "percent",
   maximumFractionDigits: 0,
 });
+
+/** Bar width for one cost line, kept out of JSX so the row does not rebuild an object prop. */
+function barStyle(valueUsd: number, maxUsd: number): CSSProperties {
+  return { width: `${maxUsd > 0 ? (valueUsd / maxUsd) * 100 : 0}%` };
+}
 
 type DesignComparisonProps = {
   readonly architecture: Architecture;
@@ -121,7 +127,7 @@ export function DesignComparison({
               <div className="col-span-2 mt-1 h-1 overflow-hidden rounded-full bg-muted">
                 <div
                   className="h-full rounded-full bg-primary/70"
-                  style={{ width: `${(line.monthlyCostUsd / maxCost) * 100}%` }}
+                  style={barStyle(line.monthlyCostUsd, maxCost)}
                 />
               </div>
             </li>
