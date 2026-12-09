@@ -254,7 +254,7 @@ export function ParticleLayer() {
     <div className="absolute inset-0 overflow-hidden">
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
       {status === "running" ? (
-        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border/70 bg-card/85 px-2.5 py-1 font-mono text-[10px] text-muted-foreground shadow-sm backdrop-blur">
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[10px] text-muted-foreground">
           <span className="size-1.5 rounded-full bg-health-ok" aria-hidden="true" />
           <span className="size-1.5 rounded-full bg-health-fail" aria-hidden="true" />1 dot ≈{" "}
           {RPS_PER_PARTICLE} req/s

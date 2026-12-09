@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const THEME_IDS = ["midnight", "violet", "terminal", "paper"] as const;
+export const THEME_IDS = ["midnight", "paper"] as const;
 
 export type ThemeId = (typeof THEME_IDS)[number];
 

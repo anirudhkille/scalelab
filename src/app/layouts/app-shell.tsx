@@ -27,7 +27,7 @@ export function AppShell() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border bg-background">
         <div className="flex h-14 items-center gap-4 px-4 sm:px-6">
           <NavLink
             to="/"
@@ -57,7 +57,7 @@ export function AppShell() {
 
       <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col outline-none">
         <Suspense fallback={<PageLoader />}>
-          <div className="flex min-h-0 flex-1 flex-col motion-safe:animate-in motion-safe:duration-200 motion-safe:fade-in-0">
+          <div className="flex min-h-0 flex-1 flex-col">
             <Outlet />
           </div>
         </Suspense>

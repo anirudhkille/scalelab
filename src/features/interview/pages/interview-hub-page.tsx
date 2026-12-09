@@ -46,7 +46,7 @@ function InterviewCard({
     : 0;
 
   return (
-    <article className="group flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-ring/50">
+    <article className="group flex flex-col rounded-lg border border-border bg-card p-5 transition-colors hover:border-ring/50">
       <div className="flex items-start justify-between gap-3">
         <Badge variant="outline" className="font-mono text-[10px] tracking-wider uppercase">
           {difficultyLabel(challenge.difficulty)}

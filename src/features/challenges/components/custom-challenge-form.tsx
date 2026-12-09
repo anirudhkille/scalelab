@@ -47,7 +47,7 @@ export function CustomChallengeForm({
   );
 
   return (
-    <form onSubmit={onSubmit} className="rounded-xl border border-border bg-card p-5">
+    <form onSubmit={onSubmit} className="rounded-lg border border-border bg-card p-5">
       <h2 className="font-medium">Challenge definition</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label className="text-xs font-medium sm:col-span-2" htmlFor="custom-title">

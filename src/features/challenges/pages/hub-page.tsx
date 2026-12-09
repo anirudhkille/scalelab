@@ -17,33 +17,48 @@ export function HubPage() {
         path="/"
       />
 
-      <section className="max-w-3xl">
-        <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          Find the first component that breaks.
-        </h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Build an architecture, run a load profile through it, and read the report when a node
-          fails. Everything runs in this browser.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button nativeButton={false} render={<Link to="/challenge/personal-blog" />}>
-            Open the warm-up
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Button>
-          <Button
-            nativeButton={false}
-            render={<Link to="/challenge/flash-sale" />}
-            variant="outline"
-          >
-            Run the flash sale
-          </Button>
+      <section className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <div>
+          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+            Find the first component that breaks.
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Build an architecture, run a load profile through it, and read the report when a node
+            fails. Everything runs in this browser.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button nativeButton={false} render={<Link to="/challenge/personal-blog" />}>
+              Open the warm-up
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Button>
+            <Button
+              nativeButton={false}
+              render={<Link to="/challenge/flash-sale" />}
+              variant="outline"
+            >
+              Run the flash sale
+            </Button>
+          </div>
+          <p className="mt-3 font-mono text-[11px] text-muted-foreground">
+            No account. No backend. Everything runs in your browser.
+          </p>
         </div>
-        <p className="mt-3 font-mono text-[11px] text-muted-foreground">
-          No account. No backend. Everything runs in your browser.
-        </p>
+
+        <figure>
+          <img
+            src="/hero.png"
+            alt="The ScaleLab workspace running the personal blog challenge. Traffic has reached 282 users, the app server is pinned at 100% utilization, and the run is marked failed."
+            width={1600}
+            height={664}
+            className="w-full rounded-lg border border-border"
+          />
+          <figcaption className="mt-2 font-mono text-[11px] text-muted-foreground">
+            Personal blog, 282 users. The app server is pinned at 100% and the run has failed.
+          </figcaption>
+        </figure>
       </section>
 
-      <section className="mt-12" aria-labelledby="challenges-heading">
+      <section className="mt-14" aria-labelledby="challenges-heading">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="challenges-heading" className="text-lg font-semibold tracking-tight">

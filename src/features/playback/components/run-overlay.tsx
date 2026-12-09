@@ -40,9 +40,9 @@ export function RunOverlay({ outcome, rootCauseLabel, onRunAgain, onDismiss }: R
       aria-live="assertive"
       style={VIGNETTE_STYLE}
     >
-      <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-health-fail/40 bg-card p-5 shadow-2xl">
+      <div className="pointer-events-auto w-full max-w-md rounded-lg border border-health-fail/40 bg-card p-5">
         <div className="flex items-start gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-health-fail/12 text-health-fail">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-health-fail/12 text-health-fail">
             <AlertTriangle className="size-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">

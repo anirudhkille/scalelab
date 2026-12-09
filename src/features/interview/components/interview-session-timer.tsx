@@ -26,7 +26,7 @@ export function SessionTimer({
   }
 
   return (
-    <div className="w-full max-w-56 rounded-xl border bg-card/60 p-3">
+    <div className="w-full max-w-56 rounded-lg border bg-card/60 p-3">
       <div className="flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 text-[10px] tracking-wider text-muted-foreground uppercase">
           <Clock className="size-3" aria-hidden="true" />

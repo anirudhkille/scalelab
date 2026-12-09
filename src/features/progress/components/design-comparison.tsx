@@ -64,7 +64,7 @@ export function DesignComparison({
         </h3>
       </div>
 
-      <div className="rounded-xl border bg-muted/25 p-3">
+      <div className="rounded-lg border bg-muted/25 p-3">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={diff.deltaUsd > 0 ? "destructive" : "secondary"} className="font-normal">
             <CircleDollarSign data-icon="inline-start" />
@@ -107,7 +107,7 @@ export function DesignComparison({
         ) : null}
       </div>
 
-      <div className="overflow-hidden rounded-xl border">
+      <div className="overflow-hidden rounded-lg border">
         <div className="flex items-center justify-between border-b bg-muted/40 px-3 py-2">
           <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
             Cost breakdown

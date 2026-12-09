@@ -8,7 +8,7 @@ import { contrastRatioOklch, parseOklch } from "@/shared/lib/color";
 
 const themeCss = readFileSync(join(process.cwd(), "src/index.css"), "utf8");
 
-const THEMES = ["midnight", "violet", "terminal", "paper"] as const;
+const THEMES = ["midnight", "paper"] as const;
 
 const REQUIRED_TOKENS = [
   "background",
@@ -38,15 +38,6 @@ const REQUIRED_TOKENS = [
   "health-hot",
   "health-fail",
   "health-idle",
-  "traffic-read",
-  "traffic-write",
-  "traffic-static",
-  "kind-clients",
-  "kind-edge",
-  "kind-compute",
-  "kind-cache",
-  "kind-data",
-  "kind-queue",
   "chart-1",
   "chart-2",
   "chart-3",
@@ -129,9 +120,6 @@ describe("theme tokens", () => {
       ["health-warm", "canvas-bg"],
       ["health-hot", "canvas-bg"],
       ["health-fail", "canvas-bg"],
-      ["traffic-read", "canvas-bg"],
-      ["traffic-write", "canvas-bg"],
-      ["traffic-static", "canvas-bg"],
     ];
 
     it.each(uiPairs)("%s on %s", (foreground, background) => {

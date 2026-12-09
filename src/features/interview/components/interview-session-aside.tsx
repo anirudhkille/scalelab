@@ -50,7 +50,7 @@ function RequirementsCard({
   readonly peakQps: number;
 }) {
   return (
-    <div className="rounded-xl border bg-card/60 p-4">
+    <div className="rounded-lg border bg-card/60 p-4">
       <h2 className="flex items-center gap-2 text-sm font-medium">
         <ListChecks className="size-4 text-primary" aria-hidden="true" />
         Requirements
@@ -92,7 +92,7 @@ function DesignCard({
   const monthlyCost = architectureMonthlyCostUsd(architecture);
 
   return (
-    <div className="rounded-xl border bg-card/60 p-4">
+    <div className="rounded-lg border bg-card/60 p-4">
       <h2 className="flex items-center gap-2 text-sm font-medium">
         <Layers className="size-4 text-primary" aria-hidden="true" />
         Your design
@@ -129,7 +129,7 @@ export function InterviewSessionAside({
 
       <DesignCard challengeId={challengeId} architecture={architecture} />
 
-      <div className="rounded-xl border bg-card/40 p-4 text-xs leading-relaxed text-muted-foreground">
+      <div className="rounded-lg border bg-card/40 p-4 text-xs leading-relaxed text-muted-foreground">
         <p className="flex items-center gap-2 font-medium text-foreground">
           <Clock className="size-3.5" aria-hidden="true" />
           Timed practice

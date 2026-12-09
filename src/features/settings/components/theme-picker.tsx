@@ -37,7 +37,7 @@ export function ThemePicker() {
             Theme
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Four palettes, one design system. Saved with your progress.
+            Dark or light. Saved with your progress.
           </p>
         </div>
         <div role="radiogroup" aria-label="Color theme" className="flex flex-col gap-0.5">

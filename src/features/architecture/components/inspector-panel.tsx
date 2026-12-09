@@ -43,7 +43,7 @@ export function InspectorPanel({ locked = false }: InspectorPanelProps) {
 
         {!selectedNode && !selectedEdge ? (
           <div className="flex h-full min-h-64 flex-col items-center justify-center gap-3 px-6 text-center">
-            <span className="flex size-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+            <span className="flex size-11 items-center justify-center rounded-lg bg-muted text-muted-foreground">
               <MousePointerClick className="size-5" aria-hidden="true" />
             </span>
             <div>

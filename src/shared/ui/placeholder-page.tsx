@@ -18,8 +18,8 @@ export function PlaceholderPage({
 }: PlaceholderPageProps) {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-16 sm:px-6">
-      <div className="rounded-2xl border border-border bg-card p-8">
-        <span className="grid size-11 place-items-center rounded-xl border border-border bg-background text-primary">
+      <div className="rounded-lg border border-border bg-card p-8">
+        <span className="grid size-11 place-items-center rounded-lg border border-border bg-background text-primary">
           <Icon className="size-5" aria-hidden="true" />
         </span>
         <p className="mt-5 font-mono text-[10px] tracking-[0.18em] text-muted-foreground uppercase">

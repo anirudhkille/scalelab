@@ -86,14 +86,14 @@ export function ReplayScrubber({ architecture, timeline }: ReplayScrubberProps) 
 
   if (timeline.length === 0) {
     return (
-      <section className="rounded-xl border bg-muted/25 p-4 text-sm text-muted-foreground">
+      <section className="rounded-lg border bg-muted/25 p-4 text-sm text-muted-foreground">
         No timeline was captured for this run.
       </section>
     );
   }
 
   return (
-    <section aria-labelledby="replay-heading" className="rounded-xl border bg-card/60 p-4">
+    <section aria-labelledby="replay-heading" className="rounded-lg border bg-card/60 p-4">
       <ReplayHeader step={step} lastStep={timeline[lastIndex]} saturation={saturation} />
 
       <div className="mt-3 flex items-center gap-2">

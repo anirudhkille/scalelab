@@ -81,7 +81,7 @@ export function FailureReportDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <FailureReportHeader challengeTitle={challengeTitle} outcome={outcome} />
 
-        <section className="rounded-xl border border-health-fail/25 bg-health-fail/5 p-4">
+        <section className="rounded-lg border border-health-fail/25 bg-health-fail/5 p-4">
           <p className="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">
             Primary bottleneck
           </p>

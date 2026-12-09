@@ -18,7 +18,7 @@ export function ReplayNodeTable({ architecture, rows }: ReplayNodeTableProps) {
   return (
     <div className="mt-3 max-h-48 overflow-y-auto rounded-lg border">
       <table className="w-full text-left text-xs">
-        <thead className="sticky top-0 bg-muted/80 text-[10px] tracking-wider text-muted-foreground uppercase backdrop-blur">
+        <thead className="sticky top-0 bg-muted text-[10px] tracking-wider text-muted-foreground uppercase">
           <tr>
             <th className="px-2 py-1.5 font-medium">Component</th>
             <th className="px-2 py-1.5 text-right font-medium">Util</th>

@@ -6,6 +6,11 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ScaleLab: system design stress testing</title>
+    <meta
+      name="description"
+      content="Build an architecture, run simulated traffic through it, and read the report when a node fails."
+    />
     <meta name="theme-color" content="#10141b" />
     <meta name="color-scheme" content="dark light" />
     <meta name="application-name" content="ScaleLab" />
@@ -29,7 +34,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="ScaleLab social card with the wordmark and a node graph showing clients, load balancer, app server, cache, and database."
+      content="ScaleLab social card reading “Find the first component that breaks” above a CLIENTS to DNS to LB to APP to DB diagram with the app node marked failed."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
@@ -41,7 +46,7 @@
     <meta name="twitter:image" content="https://scalelab.anirudhkille.com/og-image.png" />
     <meta
       name="twitter:image:alt"
-      content="ScaleLab social card with the wordmark and a node graph showing clients, load balancer, app server, cache, and database."
+      content="ScaleLab social card reading “Find the first component that breaks” above a CLIENTS to DNS to LB to APP to DB diagram with the app node marked failed."
     />
 
     <script>
@@ -56,12 +61,10 @@
         } catch {
           /* start fresh */
         }
-        if (
-          theme !== "midnight" &&
-          theme !== "violet" &&
-          theme !== "terminal" &&
-          theme !== "paper"
-        ) {
+        if (theme === "violet" || theme === "terminal") {
+          theme = "midnight";
+        }
+        if (theme !== "midnight" && theme !== "paper") {
           theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "paper" : "midnight";
         }
         document.documentElement.dataset.theme = theme;

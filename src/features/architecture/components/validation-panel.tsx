@@ -21,10 +21,7 @@ export function ValidationPanel({ issues, extraIssues = NO_EXTRA_ISSUES }: Valid
   const remaining = messages.length - visible.length;
 
   return (
-    <div
-      role="status"
-      className="w-72 rounded-lg border border-health-warm/40 bg-card/95 p-3 shadow-md backdrop-blur"
-    >
+    <div role="status" className="w-72 rounded-lg border border-health-warm/40 bg-card p-3">
       <div className="flex items-center gap-2 text-xs font-medium">
         <AlertTriangle className="size-3.5 text-health-warm" aria-hidden="true" />
         {messages.length} issue{messages.length === 1 ? "" : "s"} before the design can run

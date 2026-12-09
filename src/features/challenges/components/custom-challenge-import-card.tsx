@@ -23,7 +23,7 @@ export function CustomChallengeImportCard({
   );
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-lg border border-border bg-card p-4">
       <h2 className="font-medium">Import JSON</h2>
       <textarea
         className="mt-2 h-28 w-full resize-none rounded-lg border border-input bg-background p-2 font-mono text-[11px]"

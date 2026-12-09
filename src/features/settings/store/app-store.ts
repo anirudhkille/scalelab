@@ -113,7 +113,7 @@ export const useSettingsStore = create<SettingsState>()(
     })),
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: 2,
       storage: safeJSONStorage<PersistedSettings>(),
       partialize: (state): PersistedSettings => ({ settings: state.settings }),
 
@@ -135,8 +135,18 @@ export const useSettingsStore = create<SettingsState>()(
         return currentState;
       },
 
-      // Future schema changes migrate here. The current shape is v1.
-      migrate: (persistedState) => persistedState as PersistedSettings,
+      // v2 dropped the violet and terminal palettes. Keep the rest of the
+      // saved settings and move those users to midnight.
+      migrate: (persistedState) => {
+        const state = persistedState as PersistedSettings | undefined;
+        const theme: unknown = state?.settings?.theme;
+
+        if ((theme === "violet" || theme === "terminal") && state?.settings) {
+          return { ...state, settings: { ...state.settings, theme: DEFAULT_THEME } };
+        }
+
+        return state ?? { settings: initialSettings };
+      },
     },
   ),
 );

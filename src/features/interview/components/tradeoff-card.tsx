@@ -33,7 +33,7 @@ export function TradeoffCard({
   );
 
   return (
-    <article className="rounded-xl border bg-card/60 p-4">
+    <article className="rounded-lg border bg-card/60 p-4">
       <div className="flex items-start gap-3">
         <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted font-mono text-[11px] text-muted-foreground">
           {index + 1}

@@ -106,7 +106,7 @@ export function ResultDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="rounded-xl border bg-muted/30 p-4">
+        <div className="rounded-lg border bg-muted/30 p-4">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-[10px] font-medium tracking-[0.14em] text-muted-foreground uppercase">

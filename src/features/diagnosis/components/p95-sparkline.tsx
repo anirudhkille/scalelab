@@ -39,7 +39,7 @@ export function P95Sparkline({ history, endTimeSec, sloMs }: P95SparklineProps) 
   }, [endTimeSec, history, sloMs]);
 
   return (
-    <div className="rounded-xl border border-border bg-muted/20 p-3">
+    <div className="rounded-lg border border-border bg-muted/20 p-3">
       <div className="mb-2 flex items-center justify-between gap-3 text-[10px] tracking-wider text-muted-foreground uppercase">
         <span>p95 · last 10s</span>
         <span className="font-mono text-foreground">{Math.round(chart.lastValue)} ms</span>

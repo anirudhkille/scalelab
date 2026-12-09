@@ -24,7 +24,7 @@ export function FailureHints({
   const canRevealHint = hintsShown < hints.length;
 
   return (
-    <section aria-labelledby="hints-heading" className="rounded-xl border bg-card/60 p-4">
+    <section aria-labelledby="hints-heading" className="rounded-lg border bg-card/60 p-4">
       <div className="flex items-center gap-2">
         <Lightbulb className="size-4 text-health-warm" />
         <h3 id="hints-heading" className="text-xs font-semibold tracking-wider uppercase">

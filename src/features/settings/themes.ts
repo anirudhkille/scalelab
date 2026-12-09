@@ -18,25 +18,13 @@ export const THEMES = [
   {
     id: "midnight",
     label: "Midnight",
-    description: "Near-black slate with an electric cyan accent.",
-    dark: true,
-  },
-  {
-    id: "violet",
-    label: "Violet",
-    description: "Deep indigo with a violet accent.",
-    dark: true,
-  },
-  {
-    id: "terminal",
-    label: "Terminal",
-    description: "Phosphor green console on near-black.",
+    description: "Near-black slate with a cyan accent.",
     dark: true,
   },
   {
     id: "paper",
     label: "Paper",
-    description: "Light, high-contrast daylight theme.",
+    description: "Light theme for daylight.",
     dark: false,
   },
 ] as const satisfies readonly ThemeDefinition[];

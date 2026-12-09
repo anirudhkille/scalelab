@@ -46,7 +46,7 @@ export function ProgressHistory({ allChallenges, onCompare, onRestore }: Progres
   return (
     <div className="mt-8 space-y-5">
       {groups.map((group) => (
-        <section key={group.challenge.id} className="rounded-2xl border border-border bg-card p-5">
+        <section key={group.challenge.id} className="rounded-lg border border-border bg-card p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">

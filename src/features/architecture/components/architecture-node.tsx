@@ -72,11 +72,11 @@ function ArchitectureNodeComponent({ data, selected }: NodeProps<ArchitectureFlo
 
   return (
     <article
-      aria-label={`${data.label} — ${catalog.label}`}
+      aria-label={`${data.label}, ${catalog.label}`}
       className={cn(
-        "relative flex h-37 w-55 flex-col rounded-xl border bg-card px-3 py-2.5 text-left shadow-sm transition-[border-color,box-shadow]",
+        "relative flex h-37 w-55 flex-col rounded-lg border bg-card px-3 py-2.5 text-left transition-[border-color]",
         selected
-          ? "border-ring shadow-md ring-2 ring-ring/35"
+          ? "border-ring ring-2 ring-ring/35"
           : cn(HEALTH_BORDER[level], "hover:border-ring/45"),
       )}
     >

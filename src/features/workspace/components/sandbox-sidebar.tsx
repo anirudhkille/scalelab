@@ -59,7 +59,7 @@ export function SandboxSidebar({
 
       <p className="rounded-lg border border-border/70 bg-muted/25 p-3 text-[11px] leading-relaxed text-muted-foreground">
         The sandbox runs the selected reference design against 2× your target users. Change any
-        input and run again — nothing is saved to progress.
+        input and run again. Nothing is saved to progress.
       </p>
 
       {result && score ? <SandboxResultCard result={result} score={score} /> : null}

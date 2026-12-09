@@ -1,4 +1,4 @@
-import { ArrowRight, CircleDollarSign, Gauge, Users } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 
 import { Badge } from "@/shared/ui/badge";
@@ -15,15 +15,10 @@ export function ChallengeCard({ challenge }: ChallengeCardProps) {
   const requirements = challenge.requirements;
 
   return (
-    <article className="group flex flex-col rounded-xl border border-border bg-card p-5 transition-colors hover:border-ring/50">
-      <div className="flex items-start justify-between gap-3">
-        <Badge variant="outline" className="font-mono text-[10px] tracking-wider uppercase">
-          {difficultyLabel(challenge.difficulty)}
-        </Badge>
-        <span className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
-          Level {challenge.difficulty}
-        </span>
-      </div>
+    <article className="group flex flex-col rounded-lg border border-border bg-card p-5 transition-colors hover:border-ring/50">
+      <Badge variant="outline" className="font-mono text-[10px] tracking-wider uppercase">
+        {difficultyLabel(challenge.difficulty)}
+      </Badge>
 
       <h3 className="mt-3 text-lg font-semibold tracking-tight">{challenge.title}</h3>
 
@@ -40,26 +35,17 @@ export function ChallengeCard({ challenge }: ChallengeCardProps) {
 
       <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-border/70 pt-3 font-mono text-[10px] text-muted-foreground">
         <div>
-          <dt className="flex items-center gap-1">
-            <Users className="size-3" aria-hidden="true" />
-            Users
-          </dt>
+          <dt>Users</dt>
           <dd className="mt-0.5 text-foreground">
             {requirements.targetUsers.toLocaleString("en-US")}
           </dd>
         </div>
         <div>
-          <dt className="flex items-center gap-1">
-            <Gauge className="size-3" aria-hidden="true" />
-            p95
-          </dt>
+          <dt>p95</dt>
           <dd className="mt-0.5 text-foreground">{requirements.latencyP95Ms} ms</dd>
         </div>
         <div>
-          <dt className="flex items-center gap-1">
-            <CircleDollarSign className="size-3" aria-hidden="true" />
-            Budget
-          </dt>
+          <dt>Budget</dt>
           <dd className="mt-0.5 text-foreground">
             ${requirements.monthlyBudgetUsd.toLocaleString("en-US")}
           </dd>

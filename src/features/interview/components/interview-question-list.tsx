@@ -87,7 +87,7 @@ export function InterviewQuestionList({
       ))}
 
       {!completed ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card/40 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card/40 p-4">
           <p className="text-xs text-muted-foreground">
             {answeredCount} of {prompts.length} answered. Finishing locks every answer.
           </p>
