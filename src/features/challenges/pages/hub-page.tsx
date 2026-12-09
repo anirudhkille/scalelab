@@ -24,7 +24,7 @@ export function HubPage() {
           </h1>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             Build an architecture, run a load profile through it, and read the report when a node
-            fails. Everything runs in this browser.
+            fails.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button nativeButton={false} render={<Link to="/challenge/personal-blog" />}>
