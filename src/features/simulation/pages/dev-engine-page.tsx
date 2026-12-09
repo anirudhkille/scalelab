@@ -8,7 +8,7 @@ export function DevEnginePage() {
   return (
     <>
       <PageMeta
-        title="Engine Playground — ScaleLab"
+        title="Engine playground | ScaleLab"
         description="A headless engine playground for sweeping load and tuning ScaleLab simulation constants."
         path="/dev/engine"
         noIndex

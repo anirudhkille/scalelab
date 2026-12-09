@@ -8,7 +8,7 @@ export function NotFoundPage() {
   return (
     <>
       <PageMeta
-        title="Page Not Found — ScaleLab"
+        title="Page not found | ScaleLab"
         description="That path is not part of ScaleLab. Return to the challenge hub and pick a target."
         noIndex
       />

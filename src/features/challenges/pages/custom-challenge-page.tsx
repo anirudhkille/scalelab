@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
+import { ZodError } from "zod";
 
 import { PageMeta } from "@/shared/seo";
 
@@ -14,9 +15,112 @@ import {
 import { formatCount } from "../components/custom-challenge-format";
 import { CustomChallengeImportCard } from "../components/custom-challenge-import-card";
 import { CustomChallengeSavedList } from "../components/custom-challenge-saved-list";
-import { createCustomChallenge, customChallengeSchema, customChallengesSchema } from "../custom";
+import {
+  createCustomChallenge,
+  customChallengeSchema,
+  customChallengesSchema,
+  type CustomChallenge,
+} from "../custom";
 import { challengeOrFallback } from "../data/catalog";
 import { selectCustomChallenges, useCustomChallengeStore } from "../store/custom-challenge-store";
+
+function CustomChallengeIntro() {
+  return (
+    <>
+      <PageMeta
+        title="Custom challenge | ScaleLab"
+        description="Build a custom system-design challenge with your own traffic, SLO, budget, and load profile."
+        path="/custom"
+      />
+
+      <h1 className="text-3xl font-semibold tracking-tight">Build a custom challenge</h1>
+      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+        Pick a starting design, set the numbers, and run it like any built-in challenge. Custom
+        challenges stay in your browser and are never uploaded.
+      </p>
+    </>
+  );
+}
+
+type ImportOutcome =
+  | { readonly ok: true; readonly count: number }
+  | { readonly ok: false; readonly description: string };
+
+type ParsedImport =
+  { readonly challenges: readonly CustomChallenge[] } | { readonly error: string };
+
+function parseChallengeImport(json: string): ParsedImport {
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    return {
+      error: "That text is not valid JSON. Paste a saved challenge or an array of them.",
+    };
+  }
+
+  const single = customChallengeSchema.safeParse(parsed);
+  const many = customChallengesSchema.safeParse(parsed);
+
+  if (single.success) {
+    return { challenges: [single.data] };
+  }
+
+  if (many.success) {
+    return { challenges: many.data };
+  }
+
+  const issue = single.error?.issues[0] ?? many.error?.issues[0];
+  const path = issue?.path.join(".");
+
+  return {
+    error:
+      issue && path
+        ? `${path}: ${issue.message}`
+        : "The JSON does not match the custom challenge shape.",
+  };
+}
+
+function importCustomChallenges(
+  json: string,
+  save: (challenge: CustomChallenge) => void,
+): ImportOutcome {
+  const parsed = parseChallengeImport(json);
+
+  if ("error" in parsed) {
+    return { ok: false, description: parsed.error };
+  }
+
+  try {
+    for (const challenge of parsed.challenges) {
+      save(challenge);
+    }
+  } catch (error) {
+    return {
+      ok: false,
+      description: firstIssueMessage(error, "The challenge could not be saved to this browser."),
+    };
+  }
+
+  return { ok: true, count: parsed.challenges.length };
+}
+
+function firstIssueMessage(error: unknown, fallback: string): string {
+  if (!(error instanceof ZodError)) {
+    return fallback;
+  }
+
+  const issue = error.issues[0];
+
+  if (!issue) {
+    return fallback;
+  }
+
+  const path = issue.path.join(".");
+
+  return path ? `${path}: ${issue.message}` : issue.message;
+}
 
 export function CustomChallengePage() {
   const navigate = useNavigate();
@@ -30,13 +134,6 @@ export function CustomChallengePage() {
   const handleDraftChange = useCallback((patch: CustomChallengePatch) => {
     setDraft((current) => ({ ...current, ...patch }));
   }, []);
-
-  const handleRemove = useCallback(
-    (id: string) => {
-      removeCustomChallenge(id);
-    },
-    [removeCustomChallenge],
-  );
 
   const handleSave = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
@@ -77,52 +174,34 @@ export function CustomChallengePage() {
         saveCustomChallenge(challenge);
         toast.success("Custom challenge saved");
         navigate(`/challenge/${challenge.id}`);
-      } catch {
-        toast.error("Check the custom challenge values");
+      } catch (error) {
+        toast.error("Custom challenge not saved", {
+          description: firstIssueMessage(error, "Check the traffic, SLO, and budget values."),
+        });
       }
     },
     [base, draft, navigate, saveCustomChallenge],
   );
 
   const handleImport = useCallback(() => {
-    try {
-      const parsed: unknown = JSON.parse(importJson);
-      const single = customChallengeSchema.safeParse(parsed);
-      const many = customChallengesSchema.safeParse(parsed);
-      const challenges = single.success ? [single.data] : many.success ? many.data : null;
+    const outcome = importCustomChallenges(importJson, saveCustomChallenge);
 
-      if (!challenges) {
-        throw new Error("Invalid custom challenge JSON");
-      }
-
-      for (const challenge of challenges) {
-        saveCustomChallenge(challenge);
-      }
-
-      setImportJson("");
-      toast.success(
-        challenges.length === 1
-          ? "Custom challenge imported"
-          : `${challenges.length} custom challenges imported`,
-      );
-    } catch {
-      toast.error("That JSON is not a valid custom challenge");
+    if (!outcome.ok) {
+      toast.error("Import failed", { description: outcome.description });
+      return;
     }
+
+    setImportJson("");
+    toast.success(
+      outcome.count === 1
+        ? "Custom challenge imported"
+        : `${outcome.count} custom challenges imported`,
+    );
   }, [importJson, saveCustomChallenge]);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-      <PageMeta
-        title="Custom Challenge — ScaleLab"
-        description="Build a custom system-design challenge with your own traffic, SLO, budget, and load profile."
-        path="/custom"
-      />
-
-      <h1 className="text-3xl font-semibold tracking-tight">Build a custom challenge</h1>
-      <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Pick a starting design, set the numbers, and run it like any built-in challenge. Custom
-        challenges stay in your browser and are never uploaded.
-      </p>
+      <CustomChallengeIntro />
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <CustomChallengeForm
@@ -140,7 +219,10 @@ export function CustomChallengePage() {
             onImport={handleImport}
           />
 
-          <CustomChallengeSavedList challenges={customChallenges} onRemove={handleRemove} />
+          <CustomChallengeSavedList
+            challenges={customChallenges}
+            onRemove={removeCustomChallenge}
+          />
         </aside>
       </div>
     </div>

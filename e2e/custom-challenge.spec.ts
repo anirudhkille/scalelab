@@ -15,7 +15,7 @@ test("custom challenge can be created, opened, and deleted", async ({ page }) =>
 
   await expect(page).toHaveURL(/\/challenge\/custom-[0-9a-f-]+/);
   await expect(page.getByRole("heading", { name: "E2E Custom Service" })).toBeVisible();
-  await expect(page).toHaveTitle("E2E Custom Service — ScaleLab");
+  await expect(page).toHaveTitle("E2E Custom Service | ScaleLab");
   await expect(page.locator(".react-flow__node")).toHaveCount(5);
 
   await page.goto("/custom");

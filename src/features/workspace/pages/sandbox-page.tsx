@@ -103,8 +103,8 @@ export function SandboxPage() {
   return (
     <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col px-4 sm:px-6">
       <PageMeta
-        title="Sandbox — ScaleLab"
-        description="Stress-test a reference architecture with custom traffic, latency, and budget targets in the ScaleLab sandbox."
+        title="Sandbox | ScaleLab"
+        description="Run arbitrary traffic against a reference design and watch p95, error rate, and monthly cost respond."
         path="/sandbox"
       />
 

@@ -76,7 +76,9 @@ export function WorkspaceTopbar({
         description: "Anyone with the link can open this exact design.",
       });
     } catch {
-      toast.error("Could not copy the share link");
+      toast.error("Clipboard permission denied", {
+        description: "Copy the URL from the address bar instead.",
+      });
     }
   }, [architecture]);
 

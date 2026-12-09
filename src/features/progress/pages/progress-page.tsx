@@ -59,8 +59,8 @@ export function ProgressPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
       <PageMeta
-        title="Progress & Attempts — ScaleLab"
-        description="Review your ScaleLab attempts, star scores, saved designs, and the system design concepts you have practiced."
+        title="Progress | ScaleLab"
+        description="Attempts, star scores, and saved designs stored in this browser."
         path="/progress"
         noIndex
       />

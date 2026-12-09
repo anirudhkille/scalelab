@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Keyboard, Sparkles } from "lucide-react";
+import { Keyboard } from "lucide-react";
 
 import { Button } from "@/shared/ui/button";
 import {
@@ -140,7 +140,6 @@ export function KeyboardShortcutsDialog({ onReplayTour }: { readonly onReplayTou
 
         <DialogFooter className="sm:justify-between">
           <Button variant="outline" onClick={handleReplayTour}>
-            <Sparkles className="size-4" aria-hidden="true" />
             Replay tour
           </Button>
           <DialogClose render={<Button />}>Got it</DialogClose>

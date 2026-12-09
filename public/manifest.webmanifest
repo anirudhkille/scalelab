@@ -1,7 +1,7 @@
 {
-  "name": "ScaleLab — System Design Stress-Testing Playground",
+  "name": "ScaleLab: system design stress testing",
   "short_name": "ScaleLab",
-  "description": "Build a system architecture, break it with simulated traffic and failures, and learn which component gives out first.",
+  "description": "Build an architecture, run simulated traffic through it, and read the report when a node fails.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

@@ -47,7 +47,10 @@ export function ProgressPageHeader({ onResetOpenChange }: ProgressPageHeaderProp
       try {
         parsed = parseExport(await file.text());
       } catch {
-        parsed = { ok: false, error: "The file could not be read." };
+        parsed = {
+          ok: false,
+          error: "The file could not be read. Choose a ScaleLab export in JSON format.",
+        };
       }
 
       if (!parsed.ok) {

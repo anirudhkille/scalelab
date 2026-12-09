@@ -1,4 +1,4 @@
-import { GitCompareArrows, RefreshCw, Sparkles, Wrench } from "lucide-react";
+import { GitCompareArrows, RefreshCw, Wrench } from "lucide-react";
 
 import { Button } from "@/shared/ui/button";
 import { DialogFooter } from "@/shared/ui/dialog";
@@ -31,12 +31,11 @@ export function FailureReportFooter({
           className="sm:mr-auto"
           onClick={onSampleAction}
         >
-          <Sparkles data-icon="inline-start" />
-          {confirmSample ? "Confirm: replace design" : "Show sample solution"}
+          {confirmSample ? "Confirm: replace design" : "Show sample design"}
         </Button>
       ) : (
         <span className="text-[11px] text-muted-foreground sm:mr-auto">
-          Sample solution unlocks after 3 failed runs.
+          Sample design available after 3 failed runs.
         </span>
       )}
       {canCompare ? (

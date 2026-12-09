@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Clock, ListChecks, Play, Timer } from "lucide-react";
+import { ArrowRight, Clock, ListChecks, Play } from "lucide-react";
 import { Link } from "react-router";
 
 import {
@@ -15,24 +15,6 @@ import { Button } from "@/shared/ui/button";
 import { buildTradeoffPrompts } from "../prompts";
 import { INTERVIEW_DURATION_SEC, type InterviewSession } from "../schema";
 import { useInterviewStore } from "../store/interview-store";
-
-const DRILL_STEPS = [
-  {
-    icon: Timer,
-    title: "25-minute clock",
-    body: "The timer keeps running across reloads. Finish early when you have said enough.",
-  },
-  {
-    icon: ListChecks,
-    title: "Tradeoffs, not trivia",
-    body: "Capacity, bottlenecks, then questions generated from the components in your design.",
-  },
-  {
-    icon: CheckCircle2,
-    title: "Compare with notes",
-    body: "Write your answer first, then reveal model notes and the signals a strong answer covers.",
-  },
-] as const;
 
 function sessionStatus(session: InterviewSession | undefined): {
   readonly label: string;
@@ -116,7 +98,7 @@ export function InterviewHubPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:py-14">
       <PageMeta
-        title="Interview mode — ScaleLab"
+        title="Interview practice | ScaleLab"
         description="Timed system design drills: estimate capacity, explain tradeoffs, and compare your answers with model notes."
         path="/interview"
       />
@@ -126,23 +108,13 @@ export function InterviewHubPage() {
           Interview mode
         </p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          Practice saying <span className="text-primary">why</span>, not just what.
+          Explain your design out loud.
         </h1>
         <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          A timed drill built from your design. Answer the capacity and bottleneck questions,
-          justify the components you chose, then compare with model notes. Everything stays on this
-          device.
+          A 25-minute drill built from your design. Answer the capacity and bottleneck questions,
+          justify the components you chose, then compare with model notes. The clock keeps running
+          if you reload, and everything stays on this device.
         </p>
-      </section>
-
-      <section className="mt-8 grid gap-4 sm:grid-cols-3" aria-label="How interview mode works">
-        {DRILL_STEPS.map((step) => (
-          <div key={step.title} className="rounded-xl border bg-card/40 p-4">
-            <step.icon className="size-4 text-primary" aria-hidden="true" />
-            <h2 className="mt-2 text-sm font-medium">{step.title}</h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.body}</p>
-          </div>
-        ))}
       </section>
 
       <section className="mt-10" aria-labelledby="interview-challenges-heading">

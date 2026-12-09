@@ -114,7 +114,7 @@ function InterviewSessionView({ challenge }: { readonly challenge: Challenge }) 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
       <PageMeta
-        title={`${challenge.title} interview — ScaleLab`}
+        title={`${challenge.title} interview | ScaleLab`}
         description="A timed system design interview drill with capacity estimates, tradeoff questions, and model answer notes."
         path={`/interview/${challenge.id}`}
       />

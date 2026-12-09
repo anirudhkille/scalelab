@@ -26,22 +26,38 @@ const MONEY_FORMAT = new Intl.NumberFormat("en-US", {
 
 const RESULT_COPY: Record<AttemptScore["stars"], { title: string; body: string }> = {
   0: {
-    title: "Good effort",
-    body: "This run did not reach the target, but the design is ready for another pass.",
+    title: "Target load missed",
+    body: "The design stopped short of the target. The report shows which node ran out first.",
   },
   1: {
-    title: "It held, but the bill is heavy",
-    body: "The target load survived. Trim the design or right-size components before calling it done.",
+    title: "Held, but over budget",
+    body: "The target load survived. The monthly bill is above budget.",
   },
   2: {
-    title: "Stable and inside budget",
-    body: "The target load survived within the monthly budget. Can it handle the next wave?",
+    title: "Held inside budget",
+    body: "The target load survived within budget. There is no 2× headroom yet.",
   },
   3: {
-    title: "Stable with headroom",
-    body: "The target load survived, stayed inside budget, and kept twice the target load alive.",
+    title: "Held with 2× headroom",
+    body: "The target load survived inside budget, with room for twice the traffic.",
   },
 };
+
+function nextStepLabel(score: AttemptScore): string {
+  if (score.stars === 3) {
+    return "Top score";
+  }
+
+  if (!score.withinBudget) {
+    return "Next: cut the monthly cost";
+  }
+
+  if (!score.availabilityMet) {
+    return "Next: meet the availability target";
+  }
+
+  return "Next: hold 2× the target";
+}
 
 type ResultDialogProps = {
   readonly open: boolean;
@@ -86,7 +102,7 @@ export function ResultDialog({
           </div>
           <DialogTitle className="mt-1 text-xl">{copy.title}</DialogTitle>
           <DialogDescription>
-            {challengeTitle} survived the load profile. {copy.body}
+            {challengeTitle}. {copy.body}
           </DialogDescription>
         </DialogHeader>
 
@@ -101,7 +117,7 @@ export function ResultDialog({
             <p className="text-right text-xs text-muted-foreground">
               {score.stars}/3 stars
               <br />
-              {score.stars === 3 ? "Best possible" : "Keep tuning for more"}
+              {nextStepLabel(score)}
             </p>
           </div>
         </div>

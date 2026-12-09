@@ -34,8 +34,8 @@ export function WorkspaceEditor({ challenge }: WorkspaceEditorProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <PageMeta
-        title={`${challenge.title} — ScaleLab`}
-        description={`Practice the ${challenge.title} challenge: ${challenge.concepts.slice(0, 3).join(", ")}. Build the system, run the load test, and diagnose the bottleneck.`}
+        title={`${challenge.title} | ScaleLab`}
+        description={`Build and stress-test the ${challenge.title} system: ${challenge.concepts.slice(0, 3).join(", ")}. The report names the first bottleneck.`}
         path={`/challenge/${challenge.id}`}
       />
 

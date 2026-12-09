@@ -10,7 +10,7 @@ test("hub, requirements sheet, learn, and not-found pages work", async ({ page }
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { name: /Design it\. Break it\. Understand exactly why\./ }),
+    page.getByRole("heading", { name: "Find the first component that breaks." }),
   ).toBeVisible();
   await expect(page.getByText("12 challenges")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Personal Blog / Portfolio" })).toBeVisible();
@@ -38,7 +38,7 @@ test("hub, requirements sheet, learn, and not-found pages work", async ({ page }
 
   await page.goto("/does-not-exist");
   await expect(page.getByRole("heading", { name: "Nothing routes here" })).toBeVisible();
-  await expect(page).toHaveTitle("Page Not Found — ScaleLab");
+  await expect(page).toHaveTitle("Page not found | ScaleLab");
   await page.getByText("Back to challenges", { exact: true }).click();
   await expect(page).toHaveURL("/");
 });
@@ -50,7 +50,7 @@ test("mobile layout does not overflow and a fresh profile has no corrupt-data to
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { name: /Design it\. Break it\. Understand exactly why\./ }),
+    page.getByRole("heading", { name: "Find the first component that breaks." }),
   ).toBeVisible();
 
   const overflow = await page.evaluate(() => {
