@@ -39,7 +39,7 @@ fetch.
 - **Phase 3 — scale**: nine challenges including ride hailing, video streaming,
   timeline fan-out, and a rate-limited API; a sandbox with arbitrary load
   sliders; a custom challenge editor with JSON import; shareable designs encoded
-  into the URL; and a concept-card library on `/learn`.
+  into the URL; and a concept reference on `/learn`.
 - **Phase 4 — estimation + failure fluency**: an estimator panel in every
   challenge, a Load Lab with retry storms, daily waves, hot keys and cache
   flushes, a replay scrubber for failed runs, cost/design comparison after a
@@ -81,8 +81,9 @@ bun run test:e2e
 
 Run `bun run format`, `typecheck`, `lint`, and `test` before calling a milestone
 complete. `bun run lint` includes `scripts/check-conventions.mjs`, which enforces
-the type and feature-boundary rules that oxlint does not cover, plus size limits:
-700 lines per file, 320 per component, and 300 per named function.
+the type and feature-boundary rules that oxlint does not cover. Size and
+complexity limits live in `.oxlintrc.json`: 300 lines per file, 120 per function,
+complexity 12.
 
 `bun run test:e2e` runs the Playwright browser suite against a local Vite server.
 It covers the workspace run and failure report, canvas click/drag behavior,
@@ -107,7 +108,7 @@ src/
 │  ├─ progress/      attempts, scoring, persistence, compare, export/import
 │  ├─ settings/      themes, preferences, persistence
 │  ├─ workspace/     workspace composition
-│  └─ learn/         concept cards
+│  └─ learn/         concept reference
 ├─ shared/          UI primitives, helpers, hooks, storage
 └─ test/            global setup and theme tests
 ```
@@ -153,8 +154,8 @@ Keyboard: `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` redo,
 
 ## Challenges and reports at a glance
 
-- Nine challenges cover static-heavy, read-heavy, media, bursty-write, flash-sale,
-  hot-location writes, video bandwidth, timeline fan-out, and rate-limited API
+- Twelve challenges across four packs cover static delivery, read-heavy feeds,
+  media, bursty writes, flash sales, consistency, abuse, and multi-region
   traffic. Each ships a starter design, a reference solution, and numbers tuned
   against the engine.
 - The requirements drawer shows traffic shape, load stages, budget, SLOs, hints,
@@ -166,7 +167,7 @@ Keyboard: `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` redo,
 
 ## Saved progress at a glance
 
-- Designs, attempts, unlocked hints, custom challenges, and settings persist in
+- Designs, attempts, revealed hints, custom challenges, and settings persist in
   versioned local-storage slices under `scalelab:v1`.
 - Hydration is Zod-validated. Corrupt blobs are copied to a timestamped
   `scalelab:v1:corrupt-*` key, then the app starts that slice fresh with a toast.
@@ -188,8 +189,8 @@ Keyboard: `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` redo,
 - A skip link jumps straight to the workspace, dialogs expose titles and
   descriptions, icon buttons have accessible names, and focus rings are visible
   across the header, canvas, and dialogs.
-- Page fades and edge-flow animation respect `prefers-reduced-motion` and the
-  in-app reduced-motion setting.
+- Edge-flow animation respects `prefers-reduced-motion` and the in-app
+  reduced-motion setting.
 - The README and decisions log are part of the milestone: the shipped behavior,
   known approximations, and local-first constraints are documented together.
 
@@ -208,7 +209,7 @@ Keyboard: `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y` redo,
   and static mix, p95 SLO, and monthly budget, then scores the result.
 - The share button copies a URL with the current design encoded in the query
   string. Opening it loads that exact design in the challenge workspace.
-- `/learn` ships the concept-card library for caching, CDNs, queues, workers,
+- `/learn` is a two-column reference for caching, CDNs, queues, workers,
   replicas, sharding, rate limiting, backpressure, and multi-region design.
 - `/custom` builds a challenge from any reference design with its own traffic,
   SLO, budget, and load profile, or imports one as validated JSON. Custom

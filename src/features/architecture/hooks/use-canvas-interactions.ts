@@ -12,17 +12,13 @@ import type { ArchitectureFlowNode } from "../components/architecture-node";
 import { COMPONENT_DRAG_MIME, NODE_CARD_HEIGHT, NODE_CARD_WIDTH } from "../model/editor";
 import { asEdgeId, asNodeId } from "../model/ids";
 import type { Architecture } from "../model/schema";
-import { isNodeKind, type NodeKind } from "../model/types";
+import { isNodeKind } from "../model/types";
 import { useDesignStore } from "../store/design-store";
 
 const INVALID_CONNECTION_MESSAGE =
   "That connection is not valid. Check for duplicates or self-links.";
 
-function addNodeErrorMessage(kind: NodeKind): string {
-  return kind === "clients"
-    ? "The design already has a traffic source."
-    : "Could not add that component.";
-}
+const DUPLICATE_CLIENTS_MESSAGE = "Only one traffic source is allowed per design.";
 
 export type CanvasInteractionHandlers = {
   readonly onNodesChange: OnNodesChange<ArchitectureFlowNode>;
@@ -145,7 +141,7 @@ export function useCanvasInteractions(locked: boolean): CanvasInteractionHandler
       });
 
       if (!id) {
-        toast.error(addNodeErrorMessage(kind));
+        toast.error(DUPLICATE_CLIENTS_MESSAGE);
       }
     },
     [addNode, locked, screenToFlowPosition],

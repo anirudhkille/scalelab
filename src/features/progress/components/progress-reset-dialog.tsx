@@ -43,7 +43,7 @@ export function ProgressResetDialog({ open, onOpenChange }: ProgressResetDialogP
         <DialogHeader>
           <DialogTitle>Reset local data?</DialogTitle>
           <DialogDescription>
-            This deletes every attempt, saved design, unlocked hint, and setting in this browser.
+            This deletes every attempt, saved design, revealed hint, and setting in this browser.
             Export first if you want a backup.
           </DialogDescription>
         </DialogHeader>

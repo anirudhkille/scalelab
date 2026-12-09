@@ -19,12 +19,12 @@ export function InterviewAttemptBanner({
 }: InterviewAttemptBannerProps) {
   if (completed) {
     return (
-      <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
+      <div className="mt-5 flex flex-wrap items-center gap-3 rounded-lg border border-primary/25 bg-primary/5 p-4">
         <CheckCircle2 className="size-5 text-primary" aria-hidden="true" />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium">Attempt finished</p>
           <p className="text-xs text-muted-foreground">
-            {answeredCount} of {promptCount} prompts answered. Notes are unlocked so you can review
+            {answeredCount} of {promptCount} prompts answered. Notes are available so you can review
             the gaps.
           </p>
         </div>
@@ -38,7 +38,7 @@ export function InterviewAttemptBanner({
 
   if (expired) {
     return (
-      <div className="border-failure/30 bg-failure/5 mt-5 rounded-xl border p-4 text-sm">
+      <div className="border-failure/30 bg-failure/5 mt-5 rounded-lg border p-4 text-sm">
         Time is up. Answers are locked and the notes are open for review.
       </div>
     );

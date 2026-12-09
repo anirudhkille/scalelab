@@ -40,7 +40,7 @@ export function RequirementsReferenceSection({
       </section>
 
       <p className="rounded-lg border border-border/70 bg-muted/25 p-3 text-[11px] leading-relaxed text-muted-foreground">
-        Hints unlock after a failed run. You can run the design as many times as you like before
+        Hints appear after a failed run. You can run the design as many times as you like before
         spending one.
       </p>
     </>

@@ -96,11 +96,7 @@ export function ComponentPalette({ disabled = false }: { readonly disabled?: boo
       });
 
       if (!id) {
-        toast.error(
-          kind === "clients"
-            ? "The design already has a traffic source."
-            : "Could not add that component.",
-        );
+        toast.error("Only one traffic source is allowed per design.");
       }
     },
     [addNode, disabled, screenToFlowPosition],
