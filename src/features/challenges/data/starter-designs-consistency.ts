@@ -12,8 +12,6 @@ import {
   workers,
 } from "./starter-design-helpers";
 
-// Chat / notifications ------------------------------------------------------
-
 export const CHAT_NOTIFICATIONS: Architecture = {
   schemaVersion: 1,
   nodes: [
@@ -80,8 +78,6 @@ export const CHAT_NOTIFICATIONS_REFERENCE: Architecture = {
   ],
 };
 
-// Ride hailing locations ----------------------------------------------------
-
 export const RIDE_HAILING: Architecture = {
   schemaVersion: 1,
   nodes: [
@@ -135,8 +131,6 @@ export const RIDE_HAILING_REFERENCE: Architecture = {
     edge("edge-ride-cache-db", "ride-cache", "ride-db"),
   ],
 };
-
-// Payments ledger -----------------------------------------------------------
 
 export const PAYMENTS: Architecture = {
   schemaVersion: 1,

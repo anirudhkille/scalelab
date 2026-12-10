@@ -13,8 +13,6 @@ import {
   workers,
 } from "./starter-design-helpers";
 
-// Flash sale ----------------------------------------------------------------
-
 export const FLASH_SALE: Architecture = {
   schemaVersion: 1,
   nodes: [
@@ -77,8 +75,6 @@ export const FLASH_SALE_REFERENCE: Architecture = {
     edge("edge-sale-worker-db", "sale-worker", "sale-db"),
   ],
 };
-
-// Rate-limited public API ---------------------------------------------------
 
 export const RATE_LIMITED_API: Architecture = {
   schemaVersion: 1,
@@ -151,8 +147,6 @@ export const RATE_LIMITED_API_REFERENCE: Architecture = {
     edge("edge-api-cache-db", "api-cache", "api-db"),
   ],
 };
-
-// Global multi-region service -----------------------------------------------
 
 export const GLOBAL_SERVICE: Architecture = {
   schemaVersion: 1,

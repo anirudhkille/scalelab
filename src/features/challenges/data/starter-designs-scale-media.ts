@@ -2,8 +2,6 @@ import type { Architecture } from "@/features/architecture";
 
 import { appServer, cache, cdn, database, edge, node } from "./starter-design-helpers";
 
-// Photo feed ----------------------------------------------------------------
-
 export const PHOTO_FEED: Architecture = {
   schemaVersion: 1,
   nodes: [
@@ -63,8 +61,6 @@ export const PHOTO_FEED_REFERENCE: Architecture = {
     edge("edge-photo-cache-db", "photo-cache", "photo-db"),
   ],
 };
-
-// Video streaming -----------------------------------------------------------
 
 export const VIDEO_STREAMING: Architecture = {
   schemaVersion: 1,

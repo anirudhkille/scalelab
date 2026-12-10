@@ -133,7 +133,7 @@ export const HOT_KEY_CAPACITY_PENALTY_RATIO = 0.55;
 /** Cross-region edges add this much network latency each way. */
 export const CROSS_REGION_LATENCY_MS = 45;
 
-/** Latencies for kinds that remain pass-through in the MVP. */
+/** Latencies for kinds that remain pass-through. */
 export const PLACEHOLDER_LATENCY_MS = {
   dns: 20,
   apiGateway: 5,

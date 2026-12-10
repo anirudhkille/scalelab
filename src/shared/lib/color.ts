@@ -1,6 +1,5 @@
 /**
- * Small colour helpers used by the theme contrast test (and later by the
- * canvas particle layer, which reads CSS variables only once per theme).
+ * Small colour helpers used by the theme contrast test.
  *
  * Formulas follow the CSS Color 4 OKLCH -> sRGB conversion and WCAG 2.x
  * relative-luminance definition.

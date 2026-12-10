@@ -40,7 +40,7 @@ const EMPTY_TRAFFIC: TrafficRate = { read: 0, write: 0, static: 0 };
  * Push this node's outgoing flows into the next nodes and edge totals.
  *
  * Order matters: targets are updated in output order so downstream nodes see
- * exactly the same accumulated rates as before the refactor.
+ * the same accumulated rates.
  */
 function forwardFlows(context: RoutingContext, outputs: readonly EdgeFlow[]): void {
   for (const flow of outputs) {

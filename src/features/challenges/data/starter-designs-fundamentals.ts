@@ -2,8 +2,6 @@ import type { Architecture } from "@/features/architecture";
 
 import { appServer, cache, database, edge, node } from "./starter-design-helpers";
 
-// Personal blog / portfolio -------------------------------------------------
-
 export const PERSONAL_BLOG: Architecture = {
   schemaVersion: 1,
   nodes: [
@@ -43,8 +41,6 @@ export const PERSONAL_BLOG_REFERENCE: Architecture = {
     edge("edge-blog-app-db", "blog-app", "blog-db"),
   ],
 };
-
-// URL shortener -------------------------------------------------------------
 
 export const URL_SHORTENER: Architecture = {
   schemaVersion: 1,

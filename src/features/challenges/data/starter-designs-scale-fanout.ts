@@ -2,8 +2,6 @@ import type { Architecture } from "@/features/architecture";
 
 import { appServer, cache, database, edge, node, queue, workers } from "./starter-design-helpers";
 
-// Twitter-like timeline -----------------------------------------------------
-
 export const TIMELINE: Architecture = {
   schemaVersion: 1,
   nodes: [
@@ -84,8 +82,6 @@ export const TIMELINE_REFERENCE: Architecture = {
     edge("edge-timeline-worker-db", "timeline-worker", "timeline-db"),
   ],
 };
-
-// Notifications fan-out -----------------------------------------------------
 
 export const NOTIFICATIONS: Architecture = {
   schemaVersion: 1,
