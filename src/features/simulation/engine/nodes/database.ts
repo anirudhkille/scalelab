@@ -44,7 +44,7 @@ export type DatabaseTickInput = {
  * Effective multiplier = shards / skew, where the hot shard receives
  * `1 + 0.3 * (1 - 1/shards)` of a fair share.
  */
-export function hotShardCapacityMultiplier(shards: number): number {
+function hotShardCapacityMultiplier(shards: number): number {
   const safeShards = Math.max(1, Math.floor(shards));
   if (safeShards === 1) {
     return 1;
@@ -73,7 +73,7 @@ export function databaseReplicationLagMs(params: DatabaseParams, writeRps: numbe
   return DATABASE_ASYNC_REPLICATION_LAG_MS + writeRps * DATABASE_REPLICATION_LAG_PER_WRITE_MS;
 }
 
-export function databaseStorageLimitGb(params: DatabaseParams): number {
+function databaseStorageLimitGb(params: DatabaseParams): number {
   return DATABASE_STORAGE_GB[params.instanceSize] * Math.max(1, Math.floor(params.shards));
 }
 

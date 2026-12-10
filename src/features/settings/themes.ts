@@ -1,11 +1,4 @@
-import {
-  reducedMotionPreferenceSchema,
-  simSpeedSchema,
-  themeIdSchema,
-  type ReducedMotionPreference,
-  type SimSpeed,
-  type ThemeId,
-} from "./schema";
+import { simSpeedSchema, themeIdSchema, type SimSpeed, type ThemeId } from "./schema";
 
 export type ThemeDefinition = {
   id: ThemeId;
@@ -39,8 +32,4 @@ export function isThemeId(value: unknown): value is ThemeId {
 
 export function isSimSpeed(value: unknown): value is SimSpeed {
   return simSpeedSchema.safeParse(value).success;
-}
-
-export function isReducedMotionPreference(value: unknown): value is ReducedMotionPreference {
-  return reducedMotionPreferenceSchema.safeParse(value).success;
 }

@@ -35,7 +35,7 @@ export type CustomChallenge = z.infer<typeof customChallengeSchema>;
 
 export const customChallengesSchema = z.array(customChallengeSchema).max(MAX_CUSTOM_CHALLENGES);
 
-export function newCustomChallengeId() {
+function newCustomChallengeId() {
   return asChallengeId(`custom-${globalThis.crypto.randomUUID()}`);
 }
 

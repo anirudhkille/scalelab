@@ -18,7 +18,7 @@ function isQuotaExceededError(error: unknown): boolean {
   );
 }
 
-export const safeLocalStorage: StateStorage = {
+const safeLocalStorage: StateStorage = {
   getItem: (name) => {
     try {
       return globalThis.localStorage.getItem(name);

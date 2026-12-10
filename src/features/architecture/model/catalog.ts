@@ -1,5 +1,5 @@
 import type { ArchNode, ComponentParams, ComponentParamsByKind } from "./schema";
-import type { DatabaseInstanceSize, NodeKind, ReplicationMode, TrafficClass } from "./types";
+import type { DatabaseInstanceSize, NodeKind, ReplicationMode } from "./types";
 
 export type ComponentCatalogEntry = {
   readonly label: string;
@@ -192,17 +192,4 @@ export function monthlyCostUsd(params: ComponentParams): number {
   }
 
   return variableMonthlyCostUsd(params);
-}
-
-export function trafficMixLabel(rate: Readonly<Record<TrafficClass, number>>): string {
-  const total = rate.read + rate.write + rate.static;
-  if (total <= 0) {
-    return "no traffic";
-  }
-
-  const read = Math.round((rate.read / total) * 100);
-  const write = Math.round((rate.write / total) * 100);
-  const staticShare = Math.max(0, 100 - read - write);
-
-  return `${read}% read / ${write}% write / ${staticShare}% static`;
 }

@@ -23,11 +23,6 @@ export type ProgressSummary = {
   readonly byChallenge: readonly ChallengeProgress[];
 };
 
-function dayKey(timestamp: number): string {
-  const date = new Date(timestamp);
-  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
-}
-
 function dayNumber(timestamp: number): number {
   const date = new Date(timestamp);
   return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS);
@@ -99,8 +94,4 @@ export function summarizeProgress(
     concepts,
     byChallenge,
   };
-}
-
-export function attemptDateKey(timestamp: number): string {
-  return dayKey(timestamp);
 }

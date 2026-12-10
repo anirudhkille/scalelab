@@ -27,7 +27,3 @@ export const CHALLENGE_PACK_META = {
   ChallengePack,
   { readonly label: string; readonly description: string }
 >;
-
-export function packLabel(pack: ChallengePack): string {
-  return CHALLENGE_PACK_META[pack].label;
-}

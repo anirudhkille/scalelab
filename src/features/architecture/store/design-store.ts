@@ -73,5 +73,3 @@ export const selectCostUsd = (state: DesignState): number =>
 
 export const selectCanUndo = (state: DesignState): boolean => state.past.length > 0;
 export const selectCanRedo = (state: DesignState): boolean => state.future.length > 0;
-export const selectNodeCount = (state: DesignState): number => state.architecture.nodes.length;
-export const selectEdgeCount = (state: DesignState): number => state.architecture.edges.length;

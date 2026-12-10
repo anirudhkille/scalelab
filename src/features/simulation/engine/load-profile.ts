@@ -1,16 +1,9 @@
-import type { LoadModifiers } from "@/features/challenges";
-
-import type { LoadStage } from "../types";
+import type { LoadModifiers, LoadStage } from "@/features/challenges";
 
 type TrafficWave = LoadModifiers["trafficWave"];
 
 function lerp(from: number, to: number, t: number): number {
   return from + (to - from) * Math.min(1, Math.max(0, t));
-}
-
-/** Total simulated seconds described by the load profile. */
-export function loadProfileDurationSec(profile: readonly LoadStage[]): number {
-  return profile.reduce((total, stage) => total + Math.max(0, stage.durationSec), 0);
 }
 
 /** Daily sine wave multiplier used by the "traffic wave" load modifier. */

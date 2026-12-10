@@ -39,7 +39,7 @@ function prefersLightScheme(): boolean {
   );
 }
 
-export function getInitialTheme(): ThemeId {
+function getInitialTheme(): ThemeId {
   return prefersLightScheme() ? "paper" : DEFAULT_THEME;
 }
 

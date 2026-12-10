@@ -1,1 +1,1 @@
-export { PageMeta, SITE_URL } from "./page-meta";
+export { PageMeta } from "./page-meta";

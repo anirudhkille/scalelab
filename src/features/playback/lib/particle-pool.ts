@@ -1,6 +1,6 @@
 import type { EdgeId } from "@/features/architecture";
 
-export const PARTICLE_LIMIT = 400;
+const PARTICLE_LIMIT = 400;
 
 export type Particle = {
   active: boolean;

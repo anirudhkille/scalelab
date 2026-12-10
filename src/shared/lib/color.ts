@@ -57,7 +57,7 @@ function linearToSrgb(channel: number): number {
   return clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * clamped ** (1 / 2.4) - 0.055;
 }
 
-export function oklchToRgb(color: Oklch): Rgb {
+function oklchToRgb(color: Oklch): Rgb {
   const hue = (color.h * Math.PI) / 180;
   const linear = oklabToLinearSrgb(color.l, color.c * Math.cos(hue), color.c * Math.sin(hue));
 
@@ -69,12 +69,12 @@ export function oklchToRgb(color: Oklch): Rgb {
 }
 
 /** WCAG relative luminance, 0..1. */
-export function relativeLuminance(rgb: Rgb): number {
+function relativeLuminance(rgb: Rgb): number {
   return 0.2126 * rgb.r + 0.7152 * rgb.g + 0.0722 * rgb.b;
 }
 
 /** WCAG contrast ratio, 1..21. */
-export function contrastRatio(a: Rgb, b: Rgb): number {
+function contrastRatio(a: Rgb, b: Rgb): number {
   const la = relativeLuminance(a);
   const lb = relativeLuminance(b);
   const lighter = Math.max(la, lb);
